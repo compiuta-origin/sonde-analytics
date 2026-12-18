@@ -402,24 +402,24 @@ export default function Dashboard() {
                   }}
                   itemStyle={{ padding: '2px 0' }}
                   shared={true}
-                  formatter={(value: any, name?: string, props?: any) => {
+                  formatter={(value, name) => {
                     const rule = rules.find((r) => r.name === name);
-                    if (!rule) return [value, name];
+                    if (!rule) return <>{value}</>;
 
                     if (rule.type === 'ranking') {
                       if (value === null) {
-                        return ['Not in top positions', name];
+                        return 'Not in top positions';
                       }
-                      return [`#${value}`, name];
+                      return `#${value}`;
                     }
                     if (rule.type === 'sentiment') {
-                      const val = parseFloat(value);
-                      return [`${val > 0 ? '+' : ''}${val.toFixed(2)}`, name!];
+                      const val = parseFloat(String(value));
+                      return `${val > 0 ? '+' : ''}${val.toFixed(2)}`;
                     }
                     if (rule.type === 'binary') {
-                      return [Number(value) === 1 ? 'Yes' : 'No', name!];
+                      return Number(value) === 1 ? 'Yes' : 'No';
                     }
-                    return [value, name!];
+                    return <>{value}</>;
                   }}
                 />
 
