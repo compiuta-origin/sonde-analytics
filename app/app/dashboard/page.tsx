@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { InfoTooltip } from '@/components/ui/info-tooltip';
 import { Tooltip } from '@/components/ui/tooltip';
-import { MODELS } from '@/lib/models';
+import { getCurrentModelId, MODELS, MODELS_BY_ID } from '@/lib/models';
 import { Evaluation, Prompt, Rule, Run } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { format, startOfDay, subDays } from 'date-fns';
@@ -113,6 +113,10 @@ export default function Dashboard() {
         startDate = subDays(startOfDay(new Date()), 365);
       else if (selectedPeriod === 'all') startDate = new Date(0);
 
+      const runModelIds = Object.keys(MODELS_BY_ID).filter((modelId) =>
+        selectedModelIds.includes(getCurrentModelId(modelId))
+      );
+
       const { data: runsData } = await supabase
         .from('runs')
         .select(
@@ -122,7 +126,7 @@ export default function Dashboard() {
         `
         )
         .eq('prompt_id', selectedPromptId)
-        .in('model_used', selectedModelIds)
+        .in('model_used', runModelIds)
         .gte('executed_at', startDate.toISOString())
         .order('executed_at', { ascending: true });
 
@@ -507,8 +511,8 @@ export default function Dashboard() {
 
             // Get models from the prompt's target_config
             const promptModels = selectedPrompt.target_config
-              .map((config: any) => MODELS.find((m) => m.id === config.model))
-              .filter((model: any) => model) as typeof MODELS;
+              .map(({ model }) => MODELS_BY_ID[getCurrentModelId(model)])
+              .filter(Boolean);
 
             // If no models found, show all models (fallback)
             const modelsToShow =

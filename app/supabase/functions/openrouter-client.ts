@@ -1,7 +1,7 @@
 // OpenRouter Client for Deno/Supabase Functions
 // Designed to work in the Deno environment with proper TypeScript support
 
-import { MODEL_FAMILIES_CONFIG } from './_shared/model-config.ts';
+import { getModelForTier, MODEL_FAMILIES_CONFIG } from './_shared/model-config.ts';
 
 interface OpenRouterMessage {
   role: 'user' | 'assistant' | 'system';
@@ -125,7 +125,7 @@ export class OpenRouterClient {
     const systemPrompt = this.getJudgePrompt(ruleType, ruleDescription);
 
     const request: OpenRouterRequest = {
-      model: 'openai/gpt-5-nano',
+      model: getModelForTier('openai', 'free').id,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: `Response to evaluate:\n\n${responseText}` },

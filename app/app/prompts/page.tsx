@@ -6,7 +6,7 @@ import { getHumanReadableCron } from '@/components/cron-scheduler';
 import { useToast } from '@/components/providers/toast-provider';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
-import { MODELS_BY_ID } from '@/lib/models';
+import { getCurrentModelId, MODELS_BY_ID } from '@/lib/models';
 import { ruleTypeColor } from '@/lib/rules';
 import {
   ChevronDown,
@@ -214,7 +214,8 @@ export default function Prompts() {
                       <p className="text-xs uppercase tracking-wider text-text-muted mb-2">Target Models</p>
                       <div className="space-y-1.5">
                         {prompt.target_config?.map((conf: any, idx: number) => {
-                          const model = MODELS_BY_ID[conf.model];
+                          const model =
+                            MODELS_BY_ID[getCurrentModelId(conf.model)];
                           return (
                             <div
                               key={idx}

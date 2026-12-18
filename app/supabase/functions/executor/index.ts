@@ -4,6 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   MODEL_FAMILIES_CONFIG,
+  getCurrentModelId,
   getModelForTier,
 } from '../_shared/model-config.ts';
 import { getStaleLockTimeoutMinutes } from '../_shared/stale-lock.ts';
@@ -272,7 +273,11 @@ async function processExecution(
     const batchId = crypto.randomUUID();
     const results = [];
 
-    for (const target of targetConfigs) {
+    for (const savedTarget of targetConfigs) {
+      const target = {
+        ...savedTarget,
+        model: getCurrentModelId(savedTarget.model),
+      };
       console.log(
         `[EXECUTOR] [ASYNC] Executing model: ${target.model}, web_search: ${target.use_search}`,
       );

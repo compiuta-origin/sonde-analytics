@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { useToast } from '@/components/providers/toast-provider';
 import { Button } from '@/components/ui/button';
 import { InfoTooltip } from '@/components/ui/info-tooltip';
-import { MODEL_FAMILIES, getModelForTier } from '@/lib/models';
+import { getCurrentModelId, getModelForTier, MODEL_FAMILIES } from '@/lib/models';
 import { getEffectiveCreditLimit } from '@/lib/plans';
 import { RULE_TYPES, RULE_TYPES_BY_ID } from '@/lib/rules';
 import { useSubscription } from '@/lib/use-subscription';
@@ -71,11 +71,12 @@ export default function EditPrompt() {
         if (Array.isArray(prompt.target_config)) {
           prompt.target_config.forEach((config: any) => {
             // Find which family this model belongs to
+            const modelId = getCurrentModelId(config.model);
             const family = MODEL_FAMILIES.find(
               (f) =>
-                f.plans.free.id === config.model ||
-                f.plans.pro.id === config.model ||
-                f.plans.enterprise.id === config.model
+                f.plans.free.id === modelId ||
+                f.plans.pro.id === modelId ||
+                f.plans.enterprise.id === modelId
             );
 
             if (family) {
@@ -84,9 +85,6 @@ export default function EditPrompt() {
                 search[family.id] = true;
               }
             } else {
-              // Fallback: If model ID doesn't match known families (legacy),
-              // we might lose it or need to handle it. For now, we only support
-              // the defined families.
               console.warn(
                 `Model ${config.model} not found in defined families`
               );

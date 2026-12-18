@@ -11,10 +11,17 @@ import {
   XiaomiMiMoIcon,
 } from '@/components/icons';
 import React from 'react';
-import { MODEL_FAMILIES_CONFIG, ModelVariant, ModelFamilyConfig, getModelForTier as getModelForTierConfig } from '../supabase/functions/_shared/model-config';
+import {
+  LEGACY_MODELS,
+  MODEL_FAMILIES_CONFIG,
+  type ModelVariant,
+  type ModelFamilyConfig,
+  getModelForTier as getModelForTierConfig,
+} from '../supabase/functions/_shared/model-config';
 
 export type PricingTier = 'free' | 'pro' | 'enterprise';
 export type { ModelVariant };
+export { getCurrentModelId } from '../supabase/functions/_shared/model-config';
 
 export interface ModelFamily extends ModelFamilyConfig {
   icon: React.ElementType;
@@ -30,7 +37,7 @@ const ICONS: Record<string, React.ElementType> = {
   deepseek: DeepSeekIcon,
   xiaomi: XiaomiMiMoIcon,
   perplexity: PerplexityIcon,
-  llama: MetaIcon,
+  meta: MetaIcon,
 };
 
 export const MODEL_FAMILIES: ModelFamily[] = MODEL_FAMILIES_CONFIG.map(config => ({
@@ -63,3 +70,8 @@ export const MODELS_BY_ID = MODELS.reduce((acc, model) => {
   acc[model.id] = model;
   return acc;
 }, {} as Record<string, Model>);
+
+for (const [id, [familyId, tier, name]] of LEGACY_MODELS) {
+  const replacement = MODELS_BY_ID[getModelForTier(familyId, tier).id];
+  MODELS_BY_ID[id] = { ...replacement, id, name };
+}
